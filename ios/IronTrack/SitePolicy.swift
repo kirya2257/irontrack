@@ -23,9 +23,10 @@ enum SitePolicy {
         "telegram.org",             // Telegram Login Widget (oauth.telegram.org)
     ]
 
-    static let darkBackground = UIColor(red: 5.0 / 255.0, green: 7.0 / 255.0, blue: 6.0 / 255.0, alpha: 1)
-    static let lightBackground = UIColor(red: 241.0 / 255.0, green: 246.0 / 255.0, blue: 244.0 / 255.0, alpha: 1)
-    static let accentColor = UIColor(red: 63.0 / 255.0, green: 245.0 / 255.0, blue: 154.0 / 255.0, alpha: 1)
+    static let darkBackground = UIColor(red: 4.0 / 255.0, green: 10.0 / 255.0, blue: 28.0 / 255.0, alpha: 1)
+    static let lightBackground = UIColor(red: 243.0 / 255.0, green: 247.0 / 255.0, blue: 255.0 / 255.0, alpha: 1)
+    static let accentColor = UIColor(red: 61.0 / 255.0, green: 123.0 / 255.0, blue: 255.0 / 255.0, alpha: 1)
+    static let hotColor = UIColor(red: 255.0 / 255.0, green: 122.0 / 255.0, blue: 26.0 / 255.0, alpha: 1)
 
     /// `true` for pages that belong to IronTrack or to one of its sign-in providers.
     static func isInternal(_ url: URL) -> Bool {

@@ -624,7 +624,7 @@ private final class ErrorOverlayView: UIView {
         var configuration = UIButton.Configuration.filled()
         configuration.title = "Повторить"
         configuration.baseBackgroundColor = SitePolicy.accentColor
-        configuration.baseForegroundColor = UIColor(red: 3.0 / 255.0, green: 20.0 / 255.0, blue: 12.0 / 255.0, alpha: 1)
+        configuration.baseForegroundColor = .white
         configuration.cornerStyle = .large
         configuration.contentInsets = NSDirectionalEdgeInsets(top: 12, leading: 28, bottom: 12, trailing: 28)
         retryButton.configuration = configuration
