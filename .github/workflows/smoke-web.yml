@@ -1,0 +1,36 @@
+name: Web smoke test
+
+# Manual production check: deployed index.html has the liquid glass transitions
+# and the OAuth providers endpoint reports Telegram as configured.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check production site
+        run: |
+          set -euo pipefail
+          BASE="https://irontrack-bq1.pages.dev"
+          echo "--- GET /"
+          curl -sS -D /tmp/headers.txt -o /tmp/index.html --max-time 25 "$BASE/"
+          head -n 8 /tmp/headers.txt
+          echo "--- markers"
+          echo "nav-pill: $(grep -c 'nav-pill' /tmp/index.html)"
+          echo "lg-sheen: $(grep -c 'lg-sheen' /tmp/index.html)"
+          echo "view-transition-name: $(grep -c 'view-transition-name' /tmp/index.html)"
+          echo "sha256: $(sha256sum /tmp/index.html | cut -d' ' -f1)"
+          echo "--- GET /api/oauth/providers"
+          curl -sS --max-time 25 "$BASE/api/oauth/providers"; echo
+          echo "--- Telegram widget script reachable"
+          curl -sS -o /dev/null -w '%{http_code}\n' --max-time 25 "https://telegram.org/js/telegram-widget.js?22"
+          echo "--- POST /api/oauth/telegram with a forged hash must be rejected"
+          curl -sS --max-time 25 -X POST -H 'Content-Type: application/json' \
+            -d '{"id":1,"first_name":"x","auth_date":1,"hash":"00"}' \
+            "$BASE/api/oauth/telegram"; echo
