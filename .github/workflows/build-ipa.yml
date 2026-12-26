@@ -1,0 +1,94 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: 'macOS runner label (empty = default macos-15-intel)'
+        required: false
+        default: 'macos-15-intel'
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}-${{ inputs.runner || 'default' }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # macOS hosted runners are in short supply, so the label can be overridden
+    # from the "Run workflow" dialog (e.g. macos-26-intel, macos-15, macos-26).
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build unsigned app
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          xcodebuild \
+            -project IronTrack.xcodeproj \
+            -scheme IronTrack \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: Package unsigned IPA
+        working-directory: ios
+        run: |
+          set -euo pipefail
+          APP="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -type d -name '*.app' -print -quit)"
+          if [ -z "$APP" ]; then
+            echo "IronTrack.app was not produced by the build" >&2
+            exit 1
+          fi
+          rm -rf Payload IronTrack-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/
+          zip -qry IronTrack-unsigned.ipa Payload
+          unzip -l IronTrack-unsigned.ipa > ipa-contents.txt
+          grep -q 'Payload/IronTrack.app/IronTrack' ipa-contents.txt
+          rm -f ipa-contents.txt
+          ls -lh IronTrack-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: IronTrack-unsigned-ipa
+          path: ios/IronTrack-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      # Every successful build also refreshes a rolling release, so the iPhone can
+      # download the latest IPA from a permanent link:
+      # https://github.com/kirya2257/irontrack/releases/latest/download/IronTrack-unsigned.ipa
+      - name: Publish rolling release (latest IPA)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="ios-latest"
+          TITLE="IronTrack iOS — последняя сборка"
+          NOTES="Unsigned IPA (arm64, iOS 16+). Установка: AltStore / Sideloadly / SideStore. Коммит: ${GITHUB_SHA}."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" ios/IronTrack-unsigned.ipa --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
+          else
+            gh release create "$TAG" ios/IronTrack-unsigned.ipa --title "$TITLE" --notes "$NOTES" --target "$GITHUB_SHA"
+          fi

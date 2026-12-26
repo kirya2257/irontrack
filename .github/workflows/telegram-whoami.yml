@@ -1,0 +1,35 @@
+name: Telegram bot info
+
+# Prints the public @username of the bot behind the TELEGRAM_BOT_TOKEN secret
+# (calls Bot API getMe). The token itself is never printed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  whoami:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Call getMe
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TELEGRAM_BOT_TOKEN" ]; then
+            echo "secret TELEGRAM_BOT_TOKEN is not set"
+            exit 1
+          fi
+          response="$(curl -sS --max-time 20 "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/getMe")"
+          echo "$response" | python3 -c 'import json,sys
+          d = json.load(sys.stdin)
+          r = d.get("result") or {}
+          print("ok=" + str(d.get("ok")))
+          print("username=" + str(r.get("username")))
+          print("id=" + str(r.get("id")))
+          print("name=" + str(r.get("first_name")))
+          print("can_join_groups=" + str(r.get("can_join_groups")))
+          print("description=" + str(d.get("description", "")))'

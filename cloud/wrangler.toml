@@ -1,0 +1,7 @@
+name = "irontrack"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "site"
+
+[[kv_namespaces]]
+binding = "IRONTRACK"
+id = "feb862a722744b739bb10f0fc2ac707c"
