@@ -58,6 +58,11 @@ jobs:
             echo "IronTrack.app was not produced by the build" >&2
             exit 1
           fi
+          if [ ! -f "$APP/index.html" ]; then
+            echo "bundled index.html is missing from IronTrack.app" >&2
+            exit 1
+          fi
+          ls -lh "$APP/index.html"
           rm -rf Payload IronTrack-unsigned.ipa
           mkdir -p Payload
           cp -R "$APP" Payload/

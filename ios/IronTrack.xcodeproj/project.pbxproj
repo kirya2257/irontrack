@@ -12,6 +12,7 @@
     A1000005 /* PopupViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupViewController.swift; sourceTree = "<group>"; };
     A1000006 /* WebViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebViewController.swift; sourceTree = "<group>"; };
     A1000007 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+    A1000008 /* index.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = index.html; path = ../index.html; sourceTree = "<group>"; };
     A1000010 /* IronTrack.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = IronTrack.app; sourceTree = BUILT_PRODUCTS_DIR; };
     A1000020 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000001; };
     A1000021 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1000003; };
@@ -19,6 +20,7 @@
     A1000023 /* PopupViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000005; };
     A1000024 /* WebViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000006; };
     A1000025 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000007; };
+    A1000026 /* index.html in Resources */ = {isa = PBXBuildFile; fileRef = A1000008; };
     A2000001 /* Frameworks */ = {
       isa = PBXFrameworksBuildPhase;
       buildActionMask = 2147483647;
@@ -43,6 +45,7 @@
       buildActionMask = 2147483647;
       files = (
         A1000021,
+        A1000026,
       );
       runOnlyForDeploymentPostprocessing = 0;
     };
@@ -50,6 +53,7 @@
       isa = PBXGroup;
       children = (
         A3000002,
+        A1000008,
         A3000003,
         A3000004,
       );

@@ -3,7 +3,7 @@
 Трекер силовых тренировок: журнал подходов, личные рекорды, цели, аналитика, карточка тренировки и рейтинг.
 
 - **Веб-приложение (PWA):** https://irontrack-bq1.pages.dev — весь клиент в одном `index.html` без сборщика.
-- **iOS-приложение:** нативная оболочка `WKWebView` в `ios/` (Swift, iOS 16+, только iPhone), открывает тот же сайт с поддержкой входа через Telegram / VK / Google / Яндекс, share-листа для экспорта и офлайн-экрана.
+- **iOS-приложение:** нативная оболочка `WKWebView` в `ios/` (Swift, iOS 16+, только iPhone). Журнал (`index.html`) вшит в бандл и стартует мгновенно без сети, сохраняя origin сайта; синхронизация и вход через Telegram / VK / Google / Яндекс работают через сайт, когда он доступен, плюс share-лист для экспорта и офлайн-экран.
 
 ## Скачать IPA для iPhone
 
@@ -20,7 +20,7 @@
 | Файл | Назначение |
 |---|---|
 | `ios/IronTrack/SitePolicy.swift` | Стартовый URL, список «внутренних» хостов (сайт + OAuth-провайдеры), цвета |
-| `ios/IronTrack/WebViewController.swift` | `WKWebView`: прогресс, pull-to-refresh, офлайн-экран с «Повторить», JS-диалоги, синхронизация темы со статус-баром, share-лист для `<a download>` |
+| `ios/IronTrack/WebViewController.swift` | `WKWebView`: загрузка вшитого `index.html` (origin `https://irontrack-bq1.pages.dev`), циклический лоадер `BootLoaderView` вместо полоски прогресса, pull-to-refresh, офлайн-экран с «Повторить», JS-диалоги, синхронизация темы со статус-баром, share-лист для `<a download>` |
 | `ios/IronTrack/PopupViewController.swift` | Всплывающее окно `window.open` с сохранением `window.opener` — для Telegram Login Widget и VK ID |
 | `ios/IronTrack/AppDelegate.swift`, `SceneDelegate.swift` | Точка входа, окно |
 | `ios/IronTrack.xcodeproj` | Xcode-проект (схема `IronTrack`) |

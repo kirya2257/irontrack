@@ -16,8 +16,7 @@ final class PopupViewController: UIViewController {
     /// Called for links that must leave the app.
     var onOpenExternal: ((URL) -> Void)?
 
-    private let progressBar = UIProgressView(progressViewStyle: .bar)
-    private var progressObservation: NSKeyValueObservation?
+    private let bootLoader = BootLoaderView(frame: .zero)
 
     init(configuration: WKWebViewConfiguration) {
         webView = WKWebView(frame: .zero, configuration: configuration)
@@ -32,10 +31,6 @@ final class PopupViewController: UIViewController {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
-    }
-
-    deinit {
-        progressObservation?.invalidate()
     }
 
     override func viewDidLoad() {
@@ -53,12 +48,10 @@ final class PopupViewController: UIViewController {
         webView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(webView)
 
-        progressBar.translatesAutoresizingMaskIntoConstraints = false
-        progressBar.progressTintColor = SitePolicy.accentColor
-        progressBar.trackTintColor = .clear
-        progressBar.alpha = 0
-        progressBar.isUserInteractionEnabled = false
-        view.addSubview(progressBar)
+        bootLoader.translatesAutoresizingMaskIntoConstraints = false
+        bootLoader.applyBackground(backgroundColor)
+        view.addSubview(bootLoader)
+        bootLoader.show(animated: false)
 
         NSLayoutConstraint.activate([
             webView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
@@ -66,18 +59,11 @@ final class PopupViewController: UIViewController {
             webView.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             webView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
 
-            progressBar.leadingAnchor.constraint(equalTo: view.leadingAnchor),
-            progressBar.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            progressBar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            progressBar.heightAnchor.constraint(equalToConstant: 2),
+            bootLoader.leadingAnchor.constraint(equalTo: webView.leadingAnchor),
+            bootLoader.trailingAnchor.constraint(equalTo: webView.trailingAnchor),
+            bootLoader.topAnchor.constraint(equalTo: webView.topAnchor),
+            bootLoader.bottomAnchor.constraint(equalTo: webView.bottomAnchor),
         ])
-
-        progressObservation = webView.observe(\.estimatedProgress, options: [.new]) { [weak self] webView, _ in
-            let value = Float(webView.estimatedProgress)
-            DispatchQueue.main.async {
-                self?.progressBar.setProgress(value, animated: true)
-            }
-        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
@@ -99,21 +85,19 @@ final class PopupViewController: UIViewController {
 extension PopupViewController: WKNavigationDelegate, WKUIDelegate {
 
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        progressBar.setProgress(0.05, animated: false)
-        progressBar.alpha = 1
+        bootLoader.show(animated: false)
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        progressBar.setProgress(1, animated: false)
-        progressBar.alpha = 0
+        bootLoader.hide(animated: true)
     }
 
     func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        progressBar.alpha = 0
+        bootLoader.hide(animated: false)
     }
 
     func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        progressBar.alpha = 0
+        bootLoader.hide(animated: false)
     }
 
     /// `window.close()` from the sign-in callback page.
